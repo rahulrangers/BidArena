@@ -1,0 +1,78 @@
+// prisma/schema.prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String         @id @default(uuid())
+  username      String         @unique
+  email         String         @unique
+  password      String
+  credits       Int            @default(0)
+  bids          Bid[]
+  auctions      Auction[]      @relation("SellerAuctions")
+  wonAuctions   Auction[]      @relation("HighestBidder")
+  transactions  Transaction[]
+  createdAt     DateTime       @default(now())
+}
+
+model Auction {
+  id              String    @id @default(uuid())
+  title           String
+  description     String
+  imageUrl        String?
+  startPrice      Int
+  highestBid      Int       @default(0)
+  highestBidderId String?   
+  highestBidder   User?     @relation("HighestBidder", fields: [highestBidderId], references: [id])
+  sellerId        String
+  seller          User      @relation("SellerAuctions", fields: [sellerId], references: [id])
+  startTime       DateTime
+  endTime         DateTime
+  status          AuctionStatus @default(OPEN)
+  bids            Bid[]
+  createdAt       DateTime @default(now())
+}
+
+model Bid {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  auctionId   String
+  auction     Auction  @relation(fields: [auctionId], references: [id])
+  amount      Int
+  createdAt   DateTime @default(now())
+}
+
+model Transaction {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  type        TransactionType
+  amount      Int
+  status      TransactionStatus @default(PENDING)
+  createdAt   DateTime @default(now())
+}
+
+enum AuctionStatus {
+  OPEN
+  CLOSED
+  CANCELLED
+}
+
+enum TransactionType {
+  CREDIT_PURCHASE
+  BID_DEDUCT
+  REFUND
+}
+
+enum TransactionStatus {
+  PENDING
+  SUCCESS
+  FAILED
+}
