@@ -80,7 +80,7 @@ const Navbar = () => {
               </Button>
               </Link>
             <Link
-              to="/startauction"
+              to="/start-auction"
             >
             <Button variant="gradient" size="sm">
               Start Auction

@@ -4,7 +4,6 @@ const prisma = new PrismaClient();
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
 
-// ✅ Create checkout session
 const createCheckoutSession = async (req, res) => {
   const { credits, price } = req.body;
   const userId = req.user?.id;
@@ -30,12 +29,11 @@ const createCheckoutSession = async (req, res) => {
 
     res.json({ url: session.url });
   } catch (error) {
-    console.error("❌ Stripe session creation failed:", error.message);
+    console.error("Stripe session creation failed:", error.message);
     res.status(500).json({ error: "Payment session creation failed" });
   }
 };
 
-// ✅ Stripe webhook to handle successful payments
 const handleStripeWebhook = async (req, res) => {
   const sig = req.headers["stripe-signature"];
 
@@ -47,7 +45,7 @@ const handleStripeWebhook = async (req, res) => {
       process.env.STRIPE_WEBHOOK_SECRET
     );
   } catch (error) {
-    console.error("❌ Webhook signature error:", error.message);
+    console.error(" Webhook signature error:", error.message);
     return res.status(400).send(`Webhook Error: ${error.message}`);
   }
 
@@ -63,9 +61,9 @@ const handleStripeWebhook = async (req, res) => {
           where: { id: userId },
           data: { credits: { increment: credits } },
         });
-        console.log(`✅ Added ${credits} credits to user ${userId}`);
+        console.log(`Added ${credits} credits to user ${userId}`);
       } catch (err) {
-        console.error("❌ Failed to update credits:", err);
+        console.error("Failed to update credits:", err);
       }
     }
   }
@@ -73,7 +71,6 @@ const handleStripeWebhook = async (req, res) => {
   res.status(200).json({ received: true });
 };
 
-// ✅ Export functions for use in routes
 module.exports = {
   createCheckoutSession,
   handleStripeWebhook,
